@@ -37,6 +37,7 @@ from optparse import OptionParser
 
 import os
 import sys
+import datetime
 import traceback
 import genmsg
 import genmsg.command_line
@@ -119,7 +120,6 @@ def genmain(argv, progname):
                     raise
         if options.manifest:
             global pkg_map
-            import datetime
             pkg_map = get_pkg_map()
             f = open(options.outdir+'/manifest.l', 'w+')
             f.write(";;\n")
