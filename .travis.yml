@@ -6,7 +6,12 @@ notifications:
     on_success: always
     on_failure: always
 env:
-  - ROS_DISTRO=indigo
+  global:
+    - ROS_DISTRO=indigo
+  matrix:
+    - BUILDER='catkin_make'
+    - BUILDER='catkin build'
+    - BUILDER='catkin build' VERSION=0.3.1
 before_script:
   - export CI_SOURCE_PATH=$(pwd)
   - export REPOSITORY_NAME=${PWD##*/}
@@ -29,9 +34,10 @@ before_script:
   - find actionlib  -name CMakeLists.txt  -exec sed -i 's@add_subdirectory(test)@#add_subdirectory(test)@' {} \;
   - cd ..
   - rosdep install -q -r -n --from-paths src --ignore-src --rosdistro $ROS_DISTRO -y
+  - if [ "$VERSION" != "" ]; then sudo pip install -U -q catkin_tools==$VERSION; fi
 script:
   - source /opt/ros/$ROS_DISTRO/setup.bash
-  - catkin_make $ROS_PARALLEL_JOBS
+  - $BUILDER $ROS_PARALLEL_JOBS
   # test for roseus
   - sudo apt-get install -qq -y ros-${ROS_DISTRO}-roseus
   - sudo dpkg -r --force-depends ros-${ROS_DISTRO}-geneus
@@ -47,7 +53,7 @@ script:
   # check roseus
   - source /opt/ros/$ROS_DISTRO/setup.bash
   - rm -fr build devel # need to clean up to check #42 case
-  - catkin build
+  - $BUILDER
   - source devel/setup.bash
   - cat devel/share/roseus/ros/roseus/manifest.l
   - grep -c -e "/opt/ros/${ROS_DISTRO}/share/roseus/package.xml" devel/share/roseus/ros/roseus/manifest.l; [ "$?" == 1 ]; # check https://github.com/jsk-ros-pkg/geneus/pull/42
@@ -59,9 +65,9 @@ script:
   - sudo apt-get -qq -f install
   - rosdep install -q -r -n --from-paths src --ignore-src --rosdistro $ROS_DISTRO -y
   - sudo dpkg -r --force-depends ros-hydro-geneus
-  - catkin clean -a
+  - rm -fr build devel install logs .catkin*
   - source /opt/ros/$ROS_DISTRO/setup.bash
-  - catkin build
+  - $BUILDER
   - source devel/setup.bash
   - rostest pr2eus pr2-ri-test-simple.launch
   - rostest pr2eus default-ri-test.test
