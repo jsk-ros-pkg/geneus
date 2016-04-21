@@ -6,12 +6,13 @@ notifications:
     on_success: always
     on_failure: always
 env:
-  global:
-    - ROS_DISTRO=indigo
   matrix:
-    - BUILDER='catkin_make'
-    - BUILDER='catkin build'
-    - BUILDER='catkin build' VERSION=0.3.1
+    - ROS_DISTRO=indigo BUILDER='catkin_make'
+    - ROS_DISTRO=indigo BUILDER='catkin build'
+    - ROS_DISTRO=indigo BUILDER='catkin build' VERSION=0.3.1
+    - ROS_DISTRO=jade   BUILDER='catkin_make'
+    - ROS_DISTRO=jade   BUILDER='catkin build'
+    - ROS_DISTRO=jade   BUILDER='catkin build' VERSION=0.3.1
 before_script:
   - export CI_SOURCE_PATH=$(pwd)
   - export REPOSITORY_NAME=${PWD##*/}
@@ -27,10 +28,10 @@ before_script:
   - mkdir -p ~/ros/ws_$REPOSITORY_NAME/src
   - cd ~/ros/ws_$REPOSITORY_NAME/src
   - ln -s $CI_SOURCE_PATH . # Link the repo we are testing to the new workspace
-  - git clone https://github.com/ros/std_msgs           std_msgs
-  - git clone https://github.com/ros/ros_comm_msgs      ros_comm_msgs   -b ${ROS_DISTRO}-devel
+  - git clone https://github.com/ros/std_msgs           std_msgs        -b groovy-devel
+  - git clone https://github.com/ros/ros_comm_msgs      ros_comm_msgs   -b indigo-devel # jade uses indigo-devel
   - git clone https://github.com/ros/common_msgs        common_msgs     -b ${ROS_DISTRO}-devel
-  - git clone https://github.com/ros/actionlib          actionlib       -b ${ROS_DISTRO}-devel
+  - git clone https://github.com/ros/actionlib          actionlib       -b indigo-devel  # jade uses indigo-devel
   - find actionlib  -name CMakeLists.txt  -exec sed -i 's@add_subdirectory(test)@#add_subdirectory(test)@' {} \;
   - cd ..
   - rosdep install -q -r -n --from-paths src --ignore-src --rosdistro $ROS_DISTRO -y
