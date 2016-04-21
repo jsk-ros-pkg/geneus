@@ -67,7 +67,7 @@ script:
   - (cd src/jsk_pr2eus; git checkout `git describe --abbrev=0 --tags`)
   - sudo apt-get -qq -f install
   - rosdep install -q -r -n --from-paths src --ignore-src --rosdistro $ROS_DISTRO -y
-  - sudo dpkg -r --force-depends ros-hydro-geneus
+  - sudo dpkg -r --force-depends ros-${ROS_DISTRO}-geneus
   - rm -fr build devel install logs .catkin*
   - source /opt/ros/$ROS_DISTRO/setup.bash
   # catkin_make need to compile geneus and source them
