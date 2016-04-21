@@ -44,7 +44,7 @@ from catkin import terminal_color
 
 from catkin_pkg import package, packages, workspaces, topological_order
 
-from genmsg import MsgGenerationException
+from genmsg import MsgGenerationException, MsgNotFound
 from . generate import generate_msg, generate_srv
 
 def usage(progname):
@@ -164,6 +164,13 @@ def genmain(argv, progname):
         else:
             search_path = genmsg.command_line.includepath_to_dict(options.includepath)
             filename = args[1]
+            for pkg in search_path.keys():
+                for i in range(len(search_path[pkg])):
+                    if not os.path.exists(search_path[pkg][i]):
+                        if pkg in pkg_map:
+                            msg_path = os.path.join(os.path.dirname(pkg_map[pkg].filename), 'msg' if filename.endswith('.msg') else 'srv')
+                            if not msg_path in search_path:
+                                search_path[pkg].append(msg_path)
             if filename.endswith('.msg'):
                 retcode = generate_msg(options.package, args[1:], options.outdir, search_path)
             else:
@@ -174,6 +181,10 @@ def genmain(argv, progname):
     except MsgGenerationException as e:
         print("ERROR: ", e, file=sys.stderr)
         retcode = 2
+    except MsgNotFound as e:
+        print("\033[0;31mERROR: ", e, "\033[0m", file=sys.stderr)
+        retcode = 0
+        # inteinally set 0  (indigo failes for some situatoin)
     except Exception as e:
         traceback.print_exc()
         print("ERROR: ",e)
