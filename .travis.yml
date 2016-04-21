@@ -37,6 +37,8 @@ before_script:
   - if [ "$VERSION" != "" ]; then sudo pip install -U -q catkin_tools==$VERSION; fi
 script:
   - source /opt/ros/$ROS_DISTRO/setup.bash
+  # catkin_make need to compile geneus and source them
+  - if [ "$BUILDER" == "catkin_make" ] ;then $BUILDER $ROS_PARALLEL_JOBS geneus && source devel/setup.bash; fi
   - $BUILDER $ROS_PARALLEL_JOBS
   # test for roseus
   - sudo apt-get install -qq -y ros-${ROS_DISTRO}-roseus
@@ -52,6 +54,8 @@ script:
   # check roseus
   - source /opt/ros/$ROS_DISTRO/setup.bash
   - rm -fr build devel # need to clean up to check #42 case
+  # catkin_make need to compile geneus and source them
+  - if [ "$BUILDER" == "catkin_make" ] ;then $BUILDER $ROS_PARALLEL_JOBS geneus --only-pkg-with-deps geneus && rm build/CMakeCache.txt && source devel/setup.bash; fi
   - $BUILDER
   - source devel/setup.bash
   - cat devel/share/roseus/ros/roseus/manifest.l
@@ -66,6 +70,8 @@ script:
   - sudo dpkg -r --force-depends ros-hydro-geneus
   - rm -fr build devel install logs .catkin*
   - source /opt/ros/$ROS_DISTRO/setup.bash
+  # catkin_make need to compile geneus and source them
+  - if [ "$BUILDER" == "catkin_make" ] ;then $BUILDER $ROS_PARALLEL_JOBS geneus --only-pkg-with-deps geneus && rm build/CMakeCache.txt && source devel/setup.bash; fi
   - $BUILDER
   - source devel/setup.bash
   - rostest pr2eus pr2-ri-test-simple.launch
