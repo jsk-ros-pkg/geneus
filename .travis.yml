@@ -32,6 +32,8 @@ before_script:
   - git clone https://github.com/ros/ros_comm_msgs      ros_comm_msgs   -b indigo-devel # jade uses indigo-devel
   - git clone https://github.com/ros/common_msgs        common_msgs     -b ${ROS_DISTRO}-devel
   - git clone https://github.com/ros/actionlib          actionlib       -b indigo-devel  # jade uses indigo-devel
+  - git clone https://github.com/ros/message_generation message_generation -b groovy-devel
+  - if [ "$ROS_DISTRO" != "indigo" ]; then (cd message_generation && git checkout jade-devel); fi
   - find actionlib  -name CMakeLists.txt  -exec sed -i 's@add_subdirectory(test)@#add_subdirectory(test)@' {} \;
   - cd ..
   - rosdep install -q -r -n --from-paths src --ignore-src --rosdistro $ROS_DISTRO -y
