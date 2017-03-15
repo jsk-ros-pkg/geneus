@@ -146,7 +146,7 @@ def genmain(argv, progname):
                 pkg_filename = pkg_map['geneus'].filename
                 pkg_version  = pkg_map['geneus'].version
             pkg = args[1]               # ARG_PKG
-            pkg_dependences = package_depends(pkg) + args[2:]   # args[1] ARG_PKG
+            pkg_dependences = sorted(set(package_depends(pkg) + args[2:]))   # args[1] ARG_PKG
             # write debug information
             try:
                 # https://github.com/jsk-ros-pkg/geneus/commit/152683d63ff23850094b472bff536946e07c76e2 depends on this comment messge
