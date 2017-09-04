@@ -76,9 +76,11 @@ source /opt/ros/$ROS_DISTRO/setup.bash
 if [ ${BUILDER} == "catkin_make" ]; then ${BUILDER} --only-pkg-with-deps geneus $ROS_PARALLEL_JOBS; rm -fr build; source devel/setup.bash; fi
 ${BUILDER}
 source devel*/setup.bash
-rostest pr2eus pr2-ri-test-simple.launch
 rostest pr2eus default-ri-test.test
-rostest pr2eus pr2eus-test.launch
+# pr2_controllers_msgs is not released on kinetic and that's ok for geneus test
+# rostest pr2eus pr2-ri-test-simple.launch
+# rostest pr2eus pr2eus-test.launch
+#
 # # after_failure:
 # rostest -t roseus test-genmsg.catkin.test
 # rostest -t roseus test-genmsg-oneworkspace.catkin.launch
